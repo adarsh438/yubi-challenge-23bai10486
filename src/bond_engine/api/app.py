@@ -15,6 +15,7 @@ from bond_engine.api.schemas import (
     PriceRequest,
     YieldCurveIn,
 )
+from bond_engine.api.ui import UI_HTML
 from bond_engine.calendar import list_calendars
 from bond_engine.curve import CurvePoint, YieldCurve, parse_tenor_years, price_on_curve, solve_z_spread
 from bond_engine.elasticity import OrderBookPoint, analyze_demand
@@ -289,113 +290,6 @@ def elasticity_endpoint(req: ElasticityRequest) -> dict[str, Any]:
     }
 
 
-_MINIMAL_UI_HTML = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yubi Fixed-Income Quant Engine</title>
-  <style>
-    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e; --accent:#2f81f7; --ok:#3fb950; }
-    * { box-sizing:border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    body { margin:0; padding:24px; background:var(--bg); color:var(--fg); }
-    h1 { margin:0 0 6px; font-size:20px; }
-    p.sub { margin:0 0 20px; color:var(--muted); font-size:13px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; max-width:1280px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }
-    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
-    input, select, textarea { width:100%; padding:8px; background:#0d1117; color:var(--fg); border:1px solid var(--border); border-radius:6px; font-size:13px; }
-    button { margin-top:12px; padding:9px 14px; background:var(--accent); color:#fff; border:0; border-radius:6px; cursor:pointer; font-weight:600; }
-    pre { background:#0d1117; border:1px solid var(--border); padding:12px; border-radius:6px; overflow:auto; max-height:360px; font-size:12px; }
-    .kpi { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
-    .kpi div { background:#0d1117; border:1px solid var(--border); border-radius:6px; padding:8px; }
-    .kpi span { display:block; font-size:11px; color:var(--muted); }
-    .kpi strong { font-size:14px; color:var(--ok); }
-    @media(max-width:900px){ .grid{ grid-template-columns:1fr; } }
-  </style>
-</head>
-<body>
-  <h1>Yubi High-Precision Bond Pricing &amp; Elasticity Engine</h1>
-  <p class="sub">Deterministic Decimal(prec=50) Reference Path + Parity-Tested NumPy Vectorized Batch API</p>
-  <div class="grid">
-    <div class="card">
-      <h3>Single Bond Pricer &amp; Risk (/price)</h3>
-      <label>ISIN / ID</label><input id="b_id" value="IN0020240019" />
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div><label>Face Value</label><input id="b_face" value="1000" /></div>
-        <div><label>Coupon Rate (dec)</label><input id="b_cpn" value="0.0718" /></div>
-        <div><label>YTM (dec)</label><input id="b_ytm" value="0.0695" /></div>
-        <div><label>Frequency</label><select id="b_freq"><option value="2" selected>Semi-Annual</option><option value="1">Annual</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="0">Zero</option></select></div>
-        <div><label>Issue Date</label><input id="b_issue" value="2023-08-14" /></div>
-        <div><label>Maturity Date</label><input id="b_mat" value="2033-08-14" /></div>
-        <div><label>Settlement Date</label><input id="b_settle" value="2025-04-15" /></div>
-        <div><label>Day Count</label><select id="b_dcc"><option value="ACT/365F" selected>ACT/365F</option><option value="ACT/ACT_ICMA">ACT/ACT ICMA</option><option value="ACT/ACT_ISDA">ACT/ACT ISDA</option><option value="30/360_US">30/360 US</option><option value="30E/360">30E/360</option><option value="ACT/360">ACT/360</option></select></div>
-      </div>
-      <button onclick="runPrice()">Price Bond</button>
-      <div class="kpi" id="price_kpi"></div>
-      <pre id="price_out">Click "Price Bond" to evaluate...</pre>
-    </div>
-
-    <div class="card">
-      <h3>Demand Elasticity Optimizer (/elasticity)</h3>
-      <label>Model</label>
-      <select id="e_model"><option value="LOGIT" selected>LOGIT (interior |e|=1)</option><option value="SEMI_LOG">SEMI_LOG</option><option value="LINEAR">LINEAR</option><option value="CONSTANT_ELASTICITY">CONSTANT_ELASTICITY</option></select>
-      <label>Target Price</label><input id="e_tgt" value="100.0" />
-      <label>Order Book JSON ([{price, quantity}, ...])</label>
-      <textarea id="e_book" rows="6">[{"price":"97","quantity":"880"},{"price":"99","quantity":"730"},{"price":"101","quantity":"520"},{"price":"103","quantity":"310"},{"price":"105","quantity":"150"}]</textarea>
-      <button onclick="runElasticity()">Optimize Proceeds</button>
-      <div class="kpi" id="el_kpi"></div>
-      <pre id="el_out">Click "Optimize Proceeds" to evaluate...</pre>
-    </div>
-  </div>
-  <script>
-    async function runPrice(){
-      const payload = {
-        settlement_date: document.getElementById('b_settle').value,
-        ytm: document.getElementById('b_ytm').value,
-        bond: {
-          bond_id: document.getElementById('b_id').value,
-          face_value: document.getElementById('b_face').value,
-          coupon_rate: document.getElementById('b_cpn').value,
-          frequency: Number(document.getElementById('b_freq').value),
-          issue_date: document.getElementById('b_issue').value,
-          maturity_date: document.getElementById('b_mat').value,
-          day_count: document.getElementById('b_dcc').value,
-          calendar_id: "INDIA_NSE"
-        }
-      };
-      const r = await fetch('/price', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-      const d = await r.json();
-      if(d.clean_price){
-        document.getElementById('price_kpi').innerHTML =
-          `<div><span>Clean Price</span><strong>${Number(d.clean_price).toFixed(4)}</strong></div>`+
-          `<div><span>Mod Duration</span><strong>${Number(d.risk.modified_duration).toFixed(4)}</strong></div>`+
-          `<div><span>DV01</span><strong>${Number(d.risk.dv01).toFixed(4)}</strong></div>`;
-      }
-      document.getElementById('price_out').textContent = JSON.stringify(d, null, 2);
-    }
-    async function runElasticity(){
-      const payload = {
-        model_type: document.getElementById('e_model').value,
-        target_price: document.getElementById('e_tgt').value,
-        order_book: JSON.parse(document.getElementById('e_book').value)
-      };
-      const r = await fetch('/elasticity', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-      const d = await r.json();
-      if(d.optimal_price){
-        document.getElementById('el_kpi').innerHTML =
-          `<div><span>Elasticity e(P)</span><strong>${Number(d.price_elasticity).toFixed(4)}</strong></div>`+
-          `<div><span>Optimal P*</span><strong>${Number(d.optimal_price).toFixed(4)}</strong></div>`+
-          `<div><span>|e(P*)|</span><strong>${Math.abs(Number(d.elasticity_at_optimal)).toFixed(6)}</strong></div>`;
-      }
-      document.getElementById('el_out').textContent = JSON.stringify(d, null, 2);
-    }
-  </script>
-</body>
-</html>
-"""
-
-
 @app.get("/", response_class=HTMLResponse)
 def minimal_ui() -> HTMLResponse:
-    return HTMLResponse(content=_MINIMAL_UI_HTML)
+    return HTMLResponse(content=UI_HTML)
