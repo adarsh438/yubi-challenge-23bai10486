@@ -191,15 +191,24 @@ def discount_cash_flows(
             )
 
         inv_base = Decimal("1") / base
+        one = Decimal("1")
         pvs: list[Decimal] = []
         dirty = Decimal("0")
         d_dirty_dy = Decimal("0")
+        prev_p: Decimal | None = None
+        prev_df: Decimal | None = None
 
         for p_k, amt in zip(prepared.periods, prepared.amounts):
+            if prev_p is not None and prev_df is not None and (p_k - prev_p) == one:
+                df = prev_df * inv_base
+            else:
+                df = base ** (-p_k)
+            prev_p = p_k
+            prev_df = df
+
             if amt == 0:
                 pvs.append(Decimal("0"))
                 continue
-            df = base ** (-p_k)
             pv = amt * df
             pvs.append(pv)
             dirty += pv
