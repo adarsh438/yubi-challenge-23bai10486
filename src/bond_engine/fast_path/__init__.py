@@ -9,6 +9,7 @@ from bond_engine.fast_path.vectorized import (
     GeometryBatchCache,
     price_batch_fast,
     price_compiled_tensors,
+    solve_batch_ytm_fast,
     solve_ytm_compiled_tensors,
 )
 
@@ -19,5 +20,6 @@ __all__ = [
     "GeometryBatchCache",
     "price_batch_fast",
     "price_compiled_tensors",
+    "solve_batch_ytm_fast",
     "solve_ytm_compiled_tensors",
 ]

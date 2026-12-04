@@ -1,0 +1,78 @@
+{
+  "settlement_date": "2025-04-15",
+  "bonds": [
+    {
+      "bond_id": "IN0020240019",
+      "face_value": "1000",
+      "coupon_rate": "0.0718",
+      "frequency": 2,
+      "issue_date": "2023-08-14",
+      "maturity_date": "2033-08-14",
+      "day_count": "ACT/365F",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_id": "INDIA_NSE",
+      "ex_coupon_days": 7,
+      "ytm": "0.0695"
+    },
+    {
+      "bond_id": "YUBI_CALL_2030",
+      "face_value": "100",
+      "coupon_rate": "0.0875",
+      "frequency": 2,
+      "issue_date": "2024-01-15",
+      "maturity_date": "2030-01-15",
+      "day_count": "ACT/ACT_ICMA",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_id": "INDIA_NSE",
+      "call_schedule": [
+        {"option_date": "2027-01-15", "price": "102"},
+        {"option_date": "2028-07-15", "price": "101"}
+      ],
+      "ytm": "0.0740"
+    },
+    {
+      "bond_id": "INFRA_AMORT_2028",
+      "face_value": "1000",
+      "coupon_rate": "0.0820",
+      "frequency": 1,
+      "issue_date": "2024-04-15",
+      "maturity_date": "2028-04-15",
+      "day_count": "30/360_US",
+      "business_day_convention": "FOLLOWING",
+      "calendar_id": "INDIA_NSE",
+      "structure": "AMORTIZING",
+      "amortization_schedule": [
+        {"payment_date": "2025-04-15", "principal_amount": "250"},
+        {"payment_date": "2026-04-15", "principal_amount": "250"},
+        {"payment_date": "2027-04-15", "principal_amount": "250"},
+        {"payment_date": "2028-04-15", "principal_amount": "250"}
+      ],
+      "ytm": "0.0790"
+    },
+    {
+      "bond_id": "ZERO_STRIPS_2030",
+      "face_value": "1000",
+      "coupon_rate": "0",
+      "frequency": 0,
+      "issue_date": "2024-02-29",
+      "maturity_date": "2030-02-28",
+      "day_count": "ACT/ACT_ISDA",
+      "business_day_convention": "PRECEDING",
+      "calendar_id": "WEEKEND",
+      "ytm": "0.0680"
+    },
+    {
+      "bond_id": "STUB_SHORT_FIRST",
+      "face_value": "100",
+      "coupon_rate": "0.0650",
+      "frequency": 4,
+      "issue_date": "2024-11-10",
+      "maturity_date": "2028-09-30",
+      "day_count": "30E/360",
+      "business_day_convention": "MODIFIED_FOLLOWING",
+      "calendar_id": "WEEKEND",
+      "stub_rule": "SHORT_FIRST",
+      "ytm": "0.0640"
+    }
+  ]
+}

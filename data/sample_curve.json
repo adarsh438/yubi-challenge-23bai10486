@@ -1,0 +1,14 @@
+{
+  "as_of_date": "2025-04-15",
+  "interpolation": "CUBIC",
+  "compounding": "CONTINUOUS",
+  "points": [
+    {"tenor": "3M", "rate": "0.0645"},
+    {"tenor": "6M", "rate": "0.0658"},
+    {"tenor": "1Y", "rate": "0.0672"},
+    {"tenor": "2Y", "rate": "0.0684"},
+    {"tenor": "5Y", "rate": "0.0705"},
+    {"tenor": "10Y", "rate": "0.0722"},
+    {"tenor": "30Y", "rate": "0.0738"}
+  ]
+}

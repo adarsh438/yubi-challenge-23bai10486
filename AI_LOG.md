@@ -34,4 +34,9 @@ This file records every flawed assumption, subtle numerical bug, or incorrect AI
 - **Symptom / Flawed Logic**: `cProfile` revealed two severe hotspots: (a) `discount_cash_flows` executed 50-digit transcendental `base ** (-p_k)` on every regular period (`95%` of CPU time in reference pricing, limiting throughput to `~74 bonds/sec`); (b) `price_batch_fast` resolved cache entries and allocated `amounts` arrays per bond (`92%` Python overhead vs `8%` NumPy kernel).
 - **Diagnosis & Fix**: Replaced regular unit-step exponentiation (`p_k - prev_p == 1`) with iterative `prev_df * inv_base` in `Decimal`, and grouped bullet bonds by structural geometry template before broadcasting notional/coupon scaling in NumPy.
 
+### Incident 7 — FastAPI `/batch` Endpoint Leaking NumPy Import Outside Fast Path (M7)
+- **Symptom / Flawed Logic**: Added an inline `import numpy as np` inside `src/bond_engine/api/app.py` to pad target-price batches for `solve_ytm_compiled_tensors`. Our AST isolation test (`test_numpy_isolated_to_fast_path_and_benchmarks`) immediately caught and failed on the boundary violation.
+- **Diagnosis & Fix**: Encapsulated batched YTM solving cleanly inside `solve_batch_ytm_fast` in `src/bond_engine/fast_path/vectorized.py`, keeping `api/app.py` completely free of NumPy.
+
+
 

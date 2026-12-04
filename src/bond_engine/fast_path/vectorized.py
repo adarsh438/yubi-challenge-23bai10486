@@ -577,3 +577,95 @@ def price_batch_fast(
         convexity=conv_out,
         dv01=dv01_out,
     )
+
+
+def solve_batch_ytm_fast(
+    bonds: Sequence[BondTermSheet],
+    settlement_dates: Sequence[date] | date,
+    target_prices: Sequence[Decimal | int | str | float],
+    *,
+    price_type: str = "clean",
+    cache: GeometryBatchCache | None = DEFAULT_BATCH_CACHE,
+    schedule_cache: ScheduleCache | None = DEFAULT_SCHEDULE_CACHE,
+) -> FastBatchResult:
+    """Solve YTM and compute full risk across a batch using vectorized fast path."""
+    n = len(bonds)
+    if n == 0:
+        empty = np.empty(0, dtype=np.float64)
+        return FastBatchResult(empty, empty, empty, empty, empty, empty, empty, empty, empty)
+    if len(target_prices) != n:
+        raise FastPathError(f"Length mismatch: {n} bonds vs {len(target_prices)} target_prices")
+
+    settle_list = [settlement_dates] * n if isinstance(settlement_dates, date) else list(settlement_dates)
+    if len(settle_list) != n:
+        raise FastPathError(f"Length mismatch: {n} bonds vs {len(settle_list)} settlement_dates")
+
+    px_arr = np.empty(n, dtype=np.float64)
+    for i, px in enumerate(target_prices):
+        if isinstance(px, bool):
+            raise InvalidMarketDataError("Target price cannot be boolean")
+        val = float(px)
+        if not np.isfinite(val):
+            raise InvalidMarketDataError(f"Target price at index {i} is not finite: {px!r}")
+        px_arr[i] = val
+
+    batch_cache = cache if cache is not None else GeometryBatchCache(maxsize=4096)
+    compiled = [
+        batch_cache.get_or_compile(bond, s_dt, schedule_cache=schedule_cache)
+        for bond, s_dt in zip(bonds, settle_list)
+    ]
+
+    buckets: dict[int, list[int]] = {}
+    for idx, comp in enumerate(compiled):
+        buckets.setdefault(len(comp.periods), []).append(idx)
+
+    ytm_out = np.empty(n, dtype=np.float64)
+    clean_out = np.empty(n, dtype=np.float64)
+    dirty_out = np.empty(n, dtype=np.float64)
+    acc_out = np.empty(n, dtype=np.float64)
+    clean_pct_out = np.empty(n, dtype=np.float64)
+    mac_out = np.empty(n, dtype=np.float64)
+    mod_out = np.empty(n, dtype=np.float64)
+    conv_out = np.empty(n, dtype=np.float64)
+    dv01_out = np.empty(n, dtype=np.float64)
+
+    for k in sorted(buckets.keys()):
+        indices = buckets[k]
+        b = len(indices)
+        p_mat = np.empty((b, k), dtype=np.float64)
+        a_mat = np.empty((b, k), dtype=np.float64)
+        acc_vec = np.empty(b, dtype=np.float64)
+        face_vec = np.empty(b, dtype=np.float64)
+        freq_vec = np.empty(b, dtype=np.float64)
+        for row_i, orig_idx in enumerate(indices):
+            c = compiled[orig_idx]
+            p_mat[row_i] = c.periods
+            a_mat[row_i] = c.amounts
+            acc_vec[row_i] = c.accrued_interest
+            face_vec[row_i] = c.face_value
+            freq_vec[row_i] = c.freq_value
+        idx_arr = np.array(indices, dtype=np.int64)
+        solved = solve_ytm_compiled_tensors(
+            p_mat, a_mat, acc_vec, face_vec, freq_vec, px_arr[idx_arr], price_type=price_type
+        )
+        ytm_out[idx_arr] = solved.ytm
+        clean_out[idx_arr] = solved.clean_price
+        dirty_out[idx_arr] = solved.dirty_price
+        acc_out[idx_arr] = solved.accrued_interest
+        clean_pct_out[idx_arr] = solved.clean_price_pct
+        mac_out[idx_arr] = solved.macaulay_duration
+        mod_out[idx_arr] = solved.modified_duration
+        conv_out[idx_arr] = solved.convexity
+        dv01_out[idx_arr] = solved.dv01
+
+    return FastBatchResult(
+        ytm=ytm_out,
+        clean_price=clean_out,
+        dirty_price=dirty_out,
+        accrued_interest=acc_out,
+        clean_price_pct=clean_pct_out,
+        macaulay_duration=mac_out,
+        modified_duration=mod_out,
+        convexity=conv_out,
+        dv01=dv01_out,
+    )
