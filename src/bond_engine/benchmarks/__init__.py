@@ -19,3 +19,4 @@ __all__ = [
     "profile_bottleneck",
     "run_benchmark_suite",
 ]
+

@@ -130,3 +130,4 @@ def test_elasticity_endpoint_and_error_handling() -> None:
     # Malformed NaN input must fail loudly with HTTP 422
     bad = {"settlement_date": "2025-04-15", "ytm": "NaN", "bond": {"bond_id": "X", "issue_date": "2024-01-01", "maturity_date": "2025-01-01"}}
     assert client.post("/price", json=bad).status_code == 422
+

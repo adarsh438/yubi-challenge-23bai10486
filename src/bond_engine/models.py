@@ -353,3 +353,4 @@ def make_level_amortizing_schedule(
             amt = face - allocated
         steps.append(AmortizationStep(payment_date=dt, principal_amount=amt))
     return tuple(steps)
+

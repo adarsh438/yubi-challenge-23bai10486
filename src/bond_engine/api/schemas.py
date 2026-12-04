@@ -191,3 +191,4 @@ class ElasticityRequest(BaseModel):
         if v is None:
             return None
         return _parse_api_decimal(v, getattr(info, "field_name", "value"))
+

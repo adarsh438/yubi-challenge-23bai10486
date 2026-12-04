@@ -58,3 +58,4 @@ class ElasticityFitError(BondEngineError):
 
 class FastPathError(BondEngineError):
     """Raised when vectorized fast-path inputs cannot be mapped cleanly."""
+

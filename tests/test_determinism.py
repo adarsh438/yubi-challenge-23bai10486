@@ -86,3 +86,4 @@ def test_five_run_byte_identical_determinism_decimal_curve_and_elasticity() -> N
         snapshots.append(payload)
 
     assert len(set(snapshots)) == 1
+

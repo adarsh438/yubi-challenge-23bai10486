@@ -128,3 +128,4 @@ class CustomHolidayCalendar(HolidayCalendar):
 
     def cache_key(self) -> str:
         return self._key
+

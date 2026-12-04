@@ -102,3 +102,4 @@ def test_malformed_or_upward_sloping_order_book_fails_loudly() -> None:
         OrderBookPoint(price=Decimal("-5"), quantity=Decimal("10"))
     with pytest.raises(ElasticityFitError):
         OrderBookPoint(price=Decimal("100"), quantity=Decimal("0"))
+

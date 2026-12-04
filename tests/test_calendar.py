@@ -71,3 +71,4 @@ def test_custom_pluggable_calendar_registry() -> None:
 
     with pytest.raises(ValidationError):
         get_calendar("NON_EXISTENT_CALENDAR")
+

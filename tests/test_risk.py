@@ -78,3 +78,4 @@ def test_amortizing_bond_risk_parity_and_shorter_duration() -> None:
     assert abs(r_amort_ana.modified_duration - r_amort_fd.modified_duration) < Decimal("1e-8")
     assert abs(r_amort_ana.convexity - r_amort_fd.convexity) < Decimal("1e-5")
     assert r_amort_ana.macaulay_duration < r_bullet.macaulay_duration
+

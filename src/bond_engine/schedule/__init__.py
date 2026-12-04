@@ -15,3 +15,4 @@ __all__ = [
     "is_end_of_month",
     "year_fraction",
 ]
+

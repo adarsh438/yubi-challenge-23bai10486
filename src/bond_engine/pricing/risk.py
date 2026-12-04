@@ -99,3 +99,4 @@ def compute_risk(
     """Compute bond risk metrics analytically or via central finite difference."""
     prepared = prepare_cash_flows(term_sheet, settlement_date, calendar=calendar, cache=cache)
     return compute_risk_from_prepared(prepared, ytm, method=method, bump=bump)
+

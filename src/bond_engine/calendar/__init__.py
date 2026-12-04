@@ -52,3 +52,4 @@ __all__ = [
     "list_calendars",
     "register_calendar",
 ]
+

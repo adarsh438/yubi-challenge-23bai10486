@@ -20,3 +20,4 @@ COPY tests/ ./tests/
 EXPOSE 8000
 
 CMD ["make", "run"]
+

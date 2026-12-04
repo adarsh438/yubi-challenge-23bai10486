@@ -594,3 +594,4 @@ def load_order_book_json(source: str | Path) -> list[OrderBookPoint]:
             )
         )
     return points
+

@@ -92,3 +92,4 @@ def test_hypothesis_all_core_invariants_hold(case: tuple[BondTermSheet, date, De
     fd = compute_risk(bond, settle_dt, y1, method="finite_diff", bump=Decimal("1e-6"))
     assert abs(ana.modified_duration - fd.modified_duration) < Decimal("1e-5")
     assert abs(ana.convexity - fd.convexity) < Decimal("1e-2")
+

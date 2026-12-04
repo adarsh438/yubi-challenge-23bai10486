@@ -236,3 +236,4 @@ def solve_z_spread(
             z = z_next
 
         return (lo + hi) * Decimal("0.5")
+

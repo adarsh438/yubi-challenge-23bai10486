@@ -325,3 +325,4 @@ def generate_schedule(
     if cache is not None:
         cache.put(cache_key, schedule)
     return schedule
+

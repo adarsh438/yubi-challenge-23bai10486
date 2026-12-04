@@ -30,3 +30,4 @@ def test_cli_demo_and_elasticity(capsys: object, tmp_path: Path) -> None:
     single_file.write_text(json.dumps(single_payload), encoding="utf-8")
     rc_px = main(["price", "--input", str(single_file)])
     assert rc_px == 0
+

@@ -137,3 +137,4 @@ def test_hypothesis_fast_vs_reference_parity(
     fast = price_batch_fast([bond], settle, [y], cache=DEFAULT_BATCH_CACHE)
     assert abs(fast.clean_price[0] - float(ref.clean_price)) <= 1e-9
     assert abs(fast.dirty_price[0] - float(ref.dirty_price)) <= 1e-9
+

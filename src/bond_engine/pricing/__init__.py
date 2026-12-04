@@ -30,3 +30,4 @@ __all__ = [
     "solve_yield_from_prepared",
     "solve_ytm",
 ]
+

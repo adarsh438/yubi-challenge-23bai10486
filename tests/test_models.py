@@ -105,3 +105,4 @@ def test_invalid_term_sheets_fail_loudly() -> None:
             maturity_date=date(2026, 1, 1),
             call_schedule=(OptionPoint(date(2023, 1, 1), Decimal("100")),),
         )
+

@@ -122,3 +122,4 @@ def test_malformed_duplicate_and_unsorted_curves_fail_loudly() -> None:
 
     with pytest.raises(CurveValidationError):
         YieldCurve.from_json("{bad json")
+

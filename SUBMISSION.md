@@ -1,6 +1,6 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine  
-**Candidate Name:** [Candidate Full Name] | **Institution & Roll:** [College Name | Roll Number]  
-**GitHub Repository Link:** [Public GitHub Repository URL] | **Target Commit Hash:** [Target Commit SHA]  
+**Candidate Name:** Adarsh Patel | **Institution & Roll:** VIT Bhopal University | 23BAI10486  
+**GitHub Repository Link:** https://github.com/adarsh438/yubi-challenge-23bai10486 | **Target Commit Hash:** [Target Commit SHA]  
 
 ### 1. Problem Definition
 Institutional bond desks require an engine that eliminates IEEE-754 floating-point drift on cash flows while pricing 100k+ bonds deterministically. The scope covers market conventions (six day-counts, stubs, EOM, India/NSE holiday rolls, amortizing/callable/putable schedules), safeguarded YTM/YTC/YTW/Z-spread solvers, zero-curve interpolation, order-book demand elasticity optimization, and high-throughput batch evaluation.

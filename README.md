@@ -48,3 +48,4 @@ docker run --rm yubi-bond-engine
 | `make test` | `pytest -v` | Full unit, edge-case, ISDA/ICMA vector, invariant, parity, determinism & Hypothesis fuzz suite |
 | `make bench` | `python -m bond_engine bench` | 1k / 10k / 100k latency (`p50/p95/p99`), throughput & `cProfile` bottleneck report |
 | `make serve` | `python -m bond_engine serve` | Start FastAPI server & interactive minimal UI at `http://localhost:8000` |
+

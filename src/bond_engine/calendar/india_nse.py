@@ -114,3 +114,4 @@ class IndiaNSECalendar(HolidayCalendar):
 
     def cache_key(self) -> str:
         return self._key
+
